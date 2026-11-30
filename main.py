@@ -35,11 +35,19 @@ REQUIRED = [
     "3.",
 ]
 
+# The brief's sections must appear in kitchen order: dough, steps, toppings, tips.
+SECTION_ORDER = ["DOUGH:", "1. Whisk", "TOPPINGS:", "TIPS:"]
+
 
 def verify(text):
-    """Every required element of the brief must be present before we write."""
+    """Every required element of the brief must be present, in order."""
     missing = [item for item in REQUIRED if item not in text]
     assert not missing, f"recipe is missing required elements: {missing}"
+    positions = [text.index(section) for section in SECTION_ORDER]
+    assert positions == sorted(positions), "recipe sections are out of order"
+    tips_section = text[text.index("TIPS:"):]
+    tip_positions = [tips_section.index(f"{n}.") for n in (1, 2, 3)]
+    assert tip_positions == sorted(tip_positions), "tips are not numbered 1, 2, 3 in order"
 
 
 def main():
